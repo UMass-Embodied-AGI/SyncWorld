@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="description"
@@ -8,28 +8,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SyncWorld: Visual Calibration Enables World Models as Zero-Shot Simulators</title>
 
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="SyncWorld: Visual Calibration Enables World Models as Zero-Shot Simulators (NeurIPS 2026 Oral)">
+  <meta property="og:description" content="SyncWorld is a visually calibrated world model that serves as a zero-shot simulator across unseen robotic environments.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://umass-embodied-agi.github.io/SyncWorld/">
+  <meta property="og:image" content="https://umass-embodied-agi.github.io/SyncWorld/static/images/syncworld_promo_poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SyncWorld: Visual Calibration Enables World Models as Zero-Shot Simulators (NeurIPS 2026 Oral)">
+  <meta name="twitter:image" content="https://umass-embodied-agi.github.io/SyncWorld/static/images/syncworld_promo_poster.jpg">
+
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
         rel="stylesheet">
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="icon" href="./static/images/icon.ico"  type="image/x-icon">
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script>document.documentElement.classList.add('js');</script>
   <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <script defer src="./static/js/index.js"></script>
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Skip to Content</a>
 
-<section class="hero">
+<!-- ======== Slim Section Nav ======== -->
+<nav class="section-nav" aria-label="Page sections" data-section-nav>
+  <div class="section-nav__inner">
+    <a class="section-nav__brand" href="#top" aria-label="Back to top">
+      <img src="./static/images/syncworld_logo.png" alt="" width="22" height="20">
+      <span class="gradient-text">SyncWorld</span>
+    </a>
+    <div class="section-nav__links">
+      <a href="#video" data-nav-link>Video</a>
+      <a href="#abstract" data-nav-link>Abstract</a>
+      <a href="#predictions" data-nav-link>Predictions</a>
+      <a href="#calibration" data-nav-link>Calibration</a>
+      <a href="#policy" data-nav-link>Policy Improvement</a>
+      <a href="#controllability" data-nav-link>Controllability</a>
+      <a href="#cross-view" data-nav-link>3D Consistency</a>
+      <a href="#citation" data-nav-link>Citation</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+
+<section class="hero" id="top">
   <div class="hero-body">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
@@ -42,6 +71,8 @@
             <span class="subtitle-line">Visual Calibration Enables World Models as </span>
             <span class="subtitle-line">Zero-Shot Simulators</span>
           </h2>
+
+          <p class="venue-line">NeurIPS 2026 <span class="venue-line__oral">Oral</span></p>
 
           <div class="is-size-5 publication-authors">
             <div class="author-row">
@@ -94,30 +125,39 @@
   </div>
 </section>
 
-<!-- ======== Project Demo ======== -->
-<section class="section demo-video-section" aria-label="SyncWorld project video">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <div class="demo-video-shell">
-          <video controls playsinline preload="metadata">
-            <source src="./static/videos/syncworld_demo.mp4" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-        </div>
-      </div>
+<!-- ======== Project Video ======== -->
+<section class="section demo-video-section" id="video" aria-label="SyncWorld project video">
+  <div class="container promo-video-wrap">
+    <div class="promo-video" data-promo-video>
+      <video controls playsinline preload="none" poster="./static/images/syncworld_promo_poster.jpg"
+             aria-label="SyncWorld project video, 40 seconds">
+        <source src="./static/videos/syncworld_promo.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <button class="promo-video__play" type="button" data-hero-play hidden
+              aria-label="Play the SyncWorld video (40 seconds)">
+        <span class="promo-video__ring" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z"/></svg>
+        </span>
+        <span class="promo-video__label">
+          <span class="promo-video__title" data-hero-play-title>Watch the Video</span>
+          <span class="promo-video__meta">
+            0:40
+          </span>
+        </span>
+      </button>
     </div>
   </div>
 </section>
 
-<section class="section abstract-section">
+<section class="section abstract-section" id="abstract">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Abstract</h2>
         <div class="content has-text-justified abstract-copy">
           <p>
-            World models are increasingly used as policy-in-the-loop imagination environments, where reliable rollouts require fine-grained controllability with respect to low-level robot actions. A key obstacle to scaling such models in robotics is that actions are not a universal language in pixel space: changes in visual environment, camera view, robot placement, or embodiment alter how the same numerical action manifests visually, leading to conflicting supervision under mixed training and brittle generalization at deployment. We introduce <strong>SyncWorld</strong>, an action-conditioned world model that serves as a zero-shot simulator across unseen environments without any additional training. SyncWorld leverages a visual calibration episode—paired frames and actions that showcase all the controllable degrees of freedom—to specify the setup-specific <em>Action–Visual Mapping</em> in context. Training with visual calibration contexts teaches the model to interpret actions through visual evidence and to leverage interaction history when explicit calibration is unavailable. Experiments show that SyncWorld can accurately simulate action outcomes in previously unseen settings, and that its capability of simulating rollouts enables test-time policy improvement without training.
+            World models are increasingly used as policy-in-the-loop imagination environments, where reliable rollouts require fine-grained controllability with respect to low-level robot actions. A key obstacle to scaling such models in robotics is that actions are not a universal language in pixel space: changes in visual environment, camera view, robot placement, or embodiment alter how the same numerical action manifests visually, leading to conflicting supervision under mixed training and brittle generalization at deployment. We introduce <strong>SyncWorld</strong>, an action-conditioned world model that serves as a zero-shot simulator across unseen environments without any additional training. SyncWorld leverages a visual calibration episode—paired frames and actions that showcase all the controllable degrees of freedom—to specify the setup-specific <em>Action–Visual Mapping</em> in context. Training with visual calibration contexts teaches the model to interpret actions through visual evidence and to leverage interaction history when explicit calibration is unavailable. Experiments show that SyncWorld can accurately simulate action outcomes in previously unseen settings, and that its capability of simulating rollouts enables test-time policy improvement without training: on an unseen benchmark, imagining with SyncWorld raises the success rate of GPT-6.1 Sol from 42.0% to 51.3% and that of Claude Opus 5.5 from 18.7% to 39.3%.
           </p>
         </div>
       </div>
@@ -130,7 +170,7 @@
   <div class="container" style="max-width: 1100px;">
 
     <!-- ===== 1. Robot Control in Unseen Worlds ===== -->
-    <div class="result-section">
+    <div class="result-section" id="predictions">
       <h3 class="title is-3">A World Model for Robot Control in Unseen Worlds</h3>
       <div class="content has-text-justified result-copy">
         <p>
@@ -198,20 +238,27 @@
     </div>
 
     <!-- ===== 2. Visual Calibration ===== -->
-    <div class="result-section">
+    <div class="result-section" id="calibration">
       <h3 class="title is-3">Visual Calibration for In-Context World Modeling</h3>
       <div class="content has-text-justified result-copy">
         <p>
           The same numerical action can produce different pixel-space motion under a new camera, scene, robot placement, or embodiment. Visual calibration resolves this ambiguity with a short paired video–action episode in which the robot moves along each controllable DoF, directly revealing the setup-specific <em>Action–Visual Mapping</em>.
         </p>
         <p>
-          During pretraining, the ordered calibration segments are prepended as context alongside interaction history and future actions. This teaches the Diffusion Transformer to infer action meaning from visual evidence and generate controllable future frames in a new setup without parameter updates.
+          SyncWorld packs the calibration segments, the interaction history and the future action chunk into one sequence of action tokens and video latents. Joint self-attention over the whole sequence lets every action interact with every frame, so the model reads the setup-specific <em>Action–Visual Mapping</em> from calibration and history and applies it to the future chunk, without any parameter updates.
         </p>
       </div>
 
       <figure class="paper-figure">
-        <img src="./static/images/pipeline.png" alt="SyncWorld architecture showing visual calibration, interaction history, future actions, and predicted future frames" loading="lazy">
-        <figcaption>SyncWorld conditions video prediction on visual calibration, interaction history, and future numerical actions.</figcaption>
+        <a class="figure-zoom" href="./static/images/fig3_architecture.png" data-lightbox aria-label="Enlarge the SyncWorld architecture figure">
+          <img src="./static/images/fig3_architecture.png" width="2400" height="875" loading="lazy" decoding="async"
+               alt="SyncWorld architecture: the calibration episode, the history interactions and the future action chunk are packed into one sequence of action tokens and video latents; transformer blocks with joint self-attention over the whole sequence predict the future video.">
+          <span class="figure-zoom__hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M10.5 4a6.5 6.5 0 0 1 5.2 10.4l4 4-1.3 1.3-4-4A6.5 6.5 0 1 1 10.5 4zm0 1.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm-.9 1.9h1.8v2h2v1.8h-2v2H9.6v-2h-2V9.7h2z"/></svg>
+            Enlarge
+          </span>
+        </a>
+        <figcaption>SyncWorld predicts future video from a single packed sequence of calibration, history and future actions, processed by joint self-attention.</figcaption>
       </figure>
 
       <p class="section-kicker">Representative calibration episodes</p>
@@ -232,40 +279,358 @@
     </div>
 
     <!-- ===== 3. Policy Improvement ===== -->
-    <div class="result-section">
+    <div class="result-section" id="policy">
       <h3 class="title is-3">Zero-Shot Policy Improvement in Unseen Worlds</h3>
       <div class="content has-text-justified result-copy">
         <p>
-          At test time, a VLA policy proposes several action chunks, SyncWorld imagines their visual outcomes from multiple views, and a VLM ranks the rollouts against the instruction. Executing the highest-scoring candidate turns the pretrained world model into a simulator for policy improvement—without updating either the policy or SyncWorld.
+          At test time, SyncWorld serves as an imagination module for a frozen frontier VLM policy such as GPT-6.1 Sol or Claude Opus 5.5. The policy proposes an action chunk; before a grasp or release it can ask SyncWorld to imagine that chunk from its three cameras. The same VLM checks the imagined frames (are the fingers in the right place?) and either executes the chunk or revises it and imagines again. Neither the VLM nor SyncWorld is fine-tuned for the evaluation environment.
         </p>
       </div>
 
       <figure class="paper-figure paper-figure--wide">
-        <img src="./static/images/policy_improvement.png" alt="SyncWorld zero-shot policy improvement pipeline using candidate actions, imagined rollouts, and VLM ranking" loading="lazy">
-        <figcaption>Sample candidate actions, imagine their outcomes, rank them with a VLM, and execute the best candidate.</figcaption>
+        <a class="figure-zoom" href="./static/images/fig4_policy_loop.png" data-lightbox aria-label="Enlarge the policy loop figure">
+          <img src="./static/images/fig4_policy_loop.png" width="2400" height="1019" loading="lazy" decoding="async"
+               alt="Plan, imagine, check loop: the VLM policy proposes an action chunk, SyncWorld imagines it from three cameras before a grasp or release, and the same VLM checks the imagined frames; on a miss it revises the chunk and imagines again, otherwise the chunk is executed and the loop repeats for the next decision.">
+          <span class="figure-zoom__hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M10.5 4a6.5 6.5 0 0 1 5.2 10.4l4 4-1.3 1.3-4-4A6.5 6.5 0 1 1 10.5 4zm0 1.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm-.9 1.9h1.8v2h2v1.8h-2v2H9.6v-2h-2V9.7h2z"/></svg>
+            Enlarge
+          </span>
+        </a>
+        <figcaption>Plan, imagine, check: the VLM policy previews its own action chunk in SyncWorld before a grasp or release, revises it when the imagination shows a miss, and executes it otherwise.</figcaption>
       </figure>
 
-      <p class="section-kicker">Visual example · Pick up the BBQ sauce</p>
-      <div class="columns is-centered compact-video-row policy-rollout-row">
-        <div class="column is-8">
-          <p class="media-label">Selected imagined rollouts</p>
-          <video class="result-video" autoplay src="qualitative_results/policy_qualitative_examples/pred/bbq_sauce_concat.mp4" controls muted loop playsinline></video>
+      <!-- ===== Results chart: real values only; bars grow on scroll-in, labels never count up ===== -->
+      <div class="results-block" id="policy-results">
+        <p class="results-lead">With SyncWorld imagination, GPT-6.1 Sol goes from 42.0% to 51.3% and Claude Opus 5.5 from 18.7% to 39.3%.</p>
+        <figure class="results-chart" data-results-chart aria-labelledby="results-chart-title">
+          <div class="results-chart__head">
+            <h4 class="results-chart__title" id="results-chart-title">Task Success in the RoboLab Simulator</h4>
+            <ul class="results-legend" aria-label="Legend">
+              <li><span class="results-swatch results-swatch--direct" aria-hidden="true"></span>Direct</li>
+              <li><span class="results-swatch results-swatch--sync" aria-hidden="true"></span>+ SyncWorld Imagination</li>
+            </ul>
+          </div>
+          <div class="results-plot" aria-hidden="true">
+            <div class="results-grid">
+              <span style="--at: 0"></span><span style="--at: 25"></span><span style="--at: 50"></span><span style="--at: 75"></span><span style="--at: 100"></span>
+            </div>
+            <div class="results-group">
+              <p class="results-group__name">GPT-6.1 Sol <span class="results-delta">+9.3 Points</span></p>
+              <div class="results-row" data-tip-value="42.0%" data-tip-label="GPT-6.1 Sol · Direct">
+                <span class="results-row__name">Direct</span>
+                <span class="results-track"><span class="results-bar results-bar--direct" style="--value: 42.0"></span><span class="results-value" style="--value: 42.0">42.0%</span></span>
+              </div>
+              <div class="results-row" data-tip-value="51.3%" data-tip-label="GPT-6.1 Sol · + SyncWorld Imagination">
+                <span class="results-row__name">+ SyncWorld</span>
+                <span class="results-track"><span class="results-bar results-bar--sync" style="--value: 51.3"></span><span class="results-value" style="--value: 51.3">51.3%</span></span>
+              </div>
+            </div>
+            <div class="results-group">
+              <p class="results-group__name">Claude Opus 5.5 <span class="results-delta">+20.6 Points</span></p>
+              <div class="results-row" data-tip-value="18.7%" data-tip-label="Claude Opus 5.5 · Direct">
+                <span class="results-row__name">Direct</span>
+                <span class="results-track"><span class="results-bar results-bar--direct" style="--value: 18.7"></span><span class="results-value" style="--value: 18.7">18.7%</span></span>
+              </div>
+              <div class="results-row" data-tip-value="39.3%" data-tip-label="Claude Opus 5.5 · + SyncWorld Imagination">
+                <span class="results-row__name">+ SyncWorld</span>
+                <span class="results-track"><span class="results-bar results-bar--sync" style="--value: 39.3"></span><span class="results-value" style="--value: 39.3">39.3%</span></span>
+              </div>
+            </div>
+            <div class="results-axis">
+              <span style="--at: 0">0%</span><span style="--at: 25">25%</span><span style="--at: 50">50%</span><span style="--at: 75">75%</span><span style="--at: 100">100%</span>
+            </div>
+            <div class="results-tip" data-results-tip hidden><strong></strong><span></span></div>
+          </div>
+          <table class="sr-only">
+            <caption>Task success rate in the RoboLab simulator</caption>
+            <thead><tr><th scope="col">Policy</th><th scope="col">Direct</th><th scope="col">+ SyncWorld Imagination</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">GPT-6.1 Sol</th><td>42.0%</td><td>51.3%</td></tr>
+              <tr><th scope="row">Claude Opus 5.5</th><td>18.7%</td><td>39.3%</td></tr>
+            </tbody>
+          </table>
+          <figcaption class="results-note">Success rate on 15 tasks × 10 episodes in the RoboLab simulator, an environment unseen in SyncWorld training. One GPT-6.1 Sol episode with SyncWorld was lost to an infrastructure fault and counts as a failure. No model is fine&#8209;tuned.</figcaption>
+        </figure>
+      </div>
+
+      <!-- ===== Examples gallery: generated by render_policy.py; do not edit by hand ===== -->
+      <!-- POLICY_EXAMPLES:BEGIN -->
+      <div class="pex" id="policy-examples" data-pex>
+        <div class="pex-intro">
+          <div>
+            <h4 class="pex-intro__title">Examples From Recorded Episodes</h4>
+            <p class="pex-intro__text">Recorded episodes in the RoboLab simulator. Each card shows an episode with SyncWorld next to the episode from the same starting scene without it, then replays one key decision: the plan the policy first proposed, the revised plan, and what the robot executed. Episodes stop as soon as the simulator registers success, so some end with the object still in the gripper.</p>
+          </div>
+        </div>
+        <div class="pex-toolbar pex-toolbar--legend-only">
+          <ul class="pex-legend" aria-label="Legend">
+            <li><span class="pex-legend__swatch pex-legend__swatch--imagined" aria-hidden="true"></span>Imagined by SyncWorld</li>
+            <li><span class="pex-legend__swatch pex-legend__swatch--gt" aria-hidden="true"></span>Ground Truth, Executed in the Simulator</li>
+          </ul>
+        </div>
+        <div class="pex-list">
+          <article class="pex-card" id="ex-gpt-box-into-bin" data-pex-card data-policy="gpt">
+            <header class="pex-head">
+              <div class="pex-head__main">
+                <h5 class="pex-title">Getting the Fingers Around the Box</h5>
+                <p class="pex-instr">&ldquo;Pack boxed foods into the bin&rdquo;</p>
+              </div>
+              <div class="pex-head__side">
+                <span class="pex-chip pex-chip--gpt"><span class="pex-chip__dot" aria-hidden="true"></span>GPT-6.1 Sol</span>
+                <span class="pex-chip">RoboLab Simulator</span>
+                <span class="pex-chip">Same Starting Scene</span>
+                <button class="pex-toggle" type="button" data-pex-toggle aria-label="Pause this example"><svg class="pex-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><svg class="pex-icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+              </div>
+            </header>
+            <div class="pex-outcome" data-sync-group="outcome">
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>Without SyncWorld</span><span class="pex-clip__sub">Knocks the Box Over, Never Packs It</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/gpt-box-into-bin/direct.mp4" data-poster="static/videos/policy/gpt-box-into-bin/direct.jpg" aria-label="Without SyncWorld: GPT-6.1 Sol in the RoboLab simulator, sped up 2 times"></video>
+                  <span class="pex-badge pex-badge--fail" role="img" aria-label="Recorded failure">&#10007;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>2&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+              </div>
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>With SyncWorld</span><span class="pex-clip__sub">Box Lowered Into the Bin</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/gpt-box-into-bin/with.mp4" data-poster="static/videos/policy/gpt-box-into-bin/with.jpg" data-pex-with aria-label="With SyncWorld: GPT-6.1 Sol in the RoboLab simulator, sped up 2 times"></video>
+                  <span class="pex-badge pex-badge--ok" role="img" aria-label="Recorded success">&#10003;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>2&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+                <div class="pex-timeline" data-pex-timeline data-duration="5.967" data-key-time="2.570">
+                  <div class="pex-timeline__track" data-pex-track>
+                    <span class="pex-timeline__progress"></span>
+                    <button class="pex-timeline__dot" type="button" style="left: 19.61%" data-time="1.170" aria-label="SyncWorld asked at 0:01.2, jump there"></button>
+                    <button class="pex-timeline__dot is-key" type="button" style="left: 43.07%" data-time="2.570" aria-label="Key decision at 0:02.6, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 97.20%" data-time="5.800" aria-label="SyncWorld asked at 0:05.8, jump there"></button>
+                    <span class="pex-timeline__head"></span>
+                  </div>
+                  <div class="pex-timeline__legend"><span><i></i>Policy Asked SyncWorld</span><span><i class="is-key"></i>Key Decision, Shown Below</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="pex-decision">
+              <div class="pex-decision__head"><h6 class="pex-decision__title">The Key Decision</h6><span class="pex-decision__hint">Right Shoulder Camera · Played at Half Speed</span></div>
+              <div class="pex-steps" data-sync-group="decision" data-sync-tight>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">1</span>Proposed Plan</p>
+                  <div class="pex-step__media">
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-box-into-bin/proposed.mp4" data-poster="static/videos/policy/gpt-box-into-bin/proposed.jpg" aria-label="Proposed Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--fail" aria-hidden="true">&#10007;</span><span><span class="sr-only">Rejected: </span>Fingers Beside the Box</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">2</span>Revised Plan</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow pex-arrow--revise" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Revise</span></span>
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-box-into-bin/revised.mp4" data-poster="static/videos/policy/gpt-box-into-bin/revised.jpg" aria-label="Revised Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--ok" aria-hidden="true">&#10003;</span><span><span class="sr-only">Accepted: </span>Fingers Around the Box</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">3</span>Executed</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Execute</span></span>
+                    <div class="pex-frame pex-frame--decision">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-box-into-bin/executed.mp4" data-poster="static/videos/policy/gpt-box-into-bin/executed.jpg" aria-label="Executed, ground truth executed in the simulator"></video>
+                      <span class="pex-tag">Ground Truth</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--gt" aria-hidden="true">&#8776;</span><span>Closely Follows the Imagination</span></p>
+                </div>
+              </div>
+              <p class="pex-story">SyncWorld imagines the first plan ending with the open fingers beside the cracker box, not around it. GPT-6.1 Sol pulls the grasp back onto the box and imagines again; the executed grasp closely follows the revised imagination, and the box is carried into the bin.</p>
+              <p class="pex-note">Recorded with an earlier version of SyncWorld.</p>
+            </div>
+          </article>
+          <article class="pex-card" id="ex-gpt-banana-stem" data-pex-card data-policy="gpt">
+            <header class="pex-head">
+              <div class="pex-head__main">
+                <h5 class="pex-title">Grasping the Banana, Not Just Its Stem</h5>
+                <p class="pex-instr">&ldquo;Put the cube and the banana in the bowl&rdquo;</p>
+              </div>
+              <div class="pex-head__side">
+                <span class="pex-chip pex-chip--gpt"><span class="pex-chip__dot" aria-hidden="true"></span>GPT-6.1 Sol</span>
+                <span class="pex-chip">RoboLab Simulator</span>
+                <span class="pex-chip">Same Starting Scene</span>
+                <button class="pex-toggle" type="button" data-pex-toggle aria-label="Pause this example"><svg class="pex-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><svg class="pex-icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+              </div>
+            </header>
+            <div class="pex-outcome" data-sync-group="outcome">
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>Without SyncWorld</span><span class="pex-clip__sub">Keeps Missing the Banana</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/gpt-banana-stem/direct.mp4" data-poster="static/videos/policy/gpt-banana-stem/direct.jpg" aria-label="Without SyncWorld: GPT-6.1 Sol in the RoboLab simulator, sped up 4 times"></video>
+                  <span class="pex-badge pex-badge--fail" role="img" aria-label="Recorded failure">&#10007;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>4&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+              </div>
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>With SyncWorld</span><span class="pex-clip__sub">Cube and Banana in the Bowl</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/gpt-banana-stem/with.mp4" data-poster="static/videos/policy/gpt-banana-stem/with.jpg" data-pex-with aria-label="With SyncWorld: GPT-6.1 Sol in the RoboLab simulator, sped up 4 times"></video>
+                  <span class="pex-badge pex-badge--ok" role="img" aria-label="Recorded success">&#10003;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>4&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+                <div class="pex-timeline" data-pex-timeline data-duration="9.434" data-key-time="7.670">
+                  <div class="pex-timeline__track" data-pex-track>
+                    <span class="pex-timeline__progress"></span>
+                    <button class="pex-timeline__dot" type="button" style="left: 1.91%" data-time="0.180" aria-label="SyncWorld asked at 0:00.2, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 12.19%" data-time="1.150" aria-label="SyncWorld asked at 0:01.1, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 20.14%" data-time="1.900" aria-label="SyncWorld asked at 0:01.9, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 24.91%" data-time="2.350" aria-label="SyncWorld asked at 0:02.4, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 30.42%" data-time="2.870" aria-label="SyncWorld asked at 0:02.9, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 36.04%" data-time="3.400" aria-label="SyncWorld asked at 0:03.4, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 44.31%" data-time="4.180" aria-label="SyncWorld asked at 0:04.2, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 49.50%" data-time="4.670" aria-label="SyncWorld asked at 0:04.7, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 52.47%" data-time="4.950" aria-label="SyncWorld asked at 0:05.0, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 57.77%" data-time="5.450" aria-label="SyncWorld asked at 0:05.5, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 68.05%" data-time="6.420" aria-label="SyncWorld asked at 0:06.4, jump there"></button>
+                    <button class="pex-timeline__dot is-key" type="button" style="left: 81.30%" data-time="7.670" aria-label="Key decision at 0:07.7, jump there"></button>
+                    <button class="pex-timeline__dot" type="button" style="left: 96.25%" data-time="9.080" aria-label="SyncWorld asked at 0:09.1, jump there"></button>
+                    <span class="pex-timeline__head"></span>
+                  </div>
+                  <div class="pex-timeline__legend"><span><i></i>Policy Asked SyncWorld</span><span><i class="is-key"></i>Key Decision, Shown Below</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="pex-decision">
+              <div class="pex-decision__head"><h6 class="pex-decision__title">The Key Decision</h6><span class="pex-decision__hint">Wrist Camera (On the Gripper) · Played at Half Speed</span></div>
+              <div class="pex-steps" data-sync-group="decision" data-sync-tight>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">1</span>Proposed Plan</p>
+                  <div class="pex-step__media">
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-banana-stem/proposed.mp4" data-poster="static/videos/policy/gpt-banana-stem/proposed.jpg" aria-label="Proposed Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--fail" aria-hidden="true">&#10007;</span><span><span class="sr-only">Rejected: </span>Only the Stem Near the Fingers</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">2</span>Revised Plan</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow pex-arrow--revise" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Revise</span></span>
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-banana-stem/revised.mp4" data-poster="static/videos/policy/gpt-banana-stem/revised.jpg" aria-label="Revised Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--ok" aria-hidden="true">&#10003;</span><span><span class="sr-only">Accepted: </span>Banana Between the Fingers</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">3</span>Executed</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Execute</span></span>
+                    <div class="pex-frame pex-frame--decision">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/gpt-banana-stem/executed.mp4" data-poster="static/videos/policy/gpt-banana-stem/executed.jpg" aria-label="Executed, ground truth executed in the simulator"></video>
+                      <span class="pex-tag">Ground Truth</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--gt" aria-hidden="true">&#8776;</span><span>Closely Follows the Imagination</span></p>
+                </div>
+              </div>
+              <p class="pex-story">Seen from the wrist camera, SyncWorld imagines the first plan closing with only the banana&#x27;s stem near the fingers. GPT-6.1 Sol moves the grasp onto the banana itself and imagines again; the executed grasp closely follows the revised imagination, and the banana joins the cube in the bowl.</p>
+            </div>
+          </article>
+          <article class="pex-card" id="ex-opus-mustard-left-bin" data-pex-card data-policy="opus">
+            <header class="pex-head">
+              <div class="pex-head__main">
+                <h5 class="pex-title">Getting the Fingers Around the Bottle</h5>
+                <p class="pex-instr">&ldquo;Put the mustard in the left bin&rdquo;</p>
+              </div>
+              <div class="pex-head__side">
+                <span class="pex-chip pex-chip--opus"><span class="pex-chip__dot" aria-hidden="true"></span>Claude Opus 5.5</span>
+                <span class="pex-chip">RoboLab Simulator</span>
+                <span class="pex-chip">Same Starting Scene</span>
+                <button class="pex-toggle" type="button" data-pex-toggle aria-label="Pause this example"><svg class="pex-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><svg class="pex-icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+              </div>
+            </header>
+            <div class="pex-outcome" data-sync-group="outcome">
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>Without SyncWorld</span><span class="pex-clip__sub">Knocks the Bottle Over, Never Gets It in the Bin</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/opus-mustard-left-bin/direct.mp4" data-poster="static/videos/policy/opus-mustard-left-bin/direct.jpg" aria-label="Without SyncWorld: Claude Opus 5.5 in the RoboLab simulator, sped up 2 times"></video>
+                  <span class="pex-badge pex-badge--fail" role="img" aria-label="Recorded failure">&#10007;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>2&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+              </div>
+              <div class="pex-clip">
+                <p class="pex-clip__label"><span>With SyncWorld</span><span class="pex-clip__sub">Mustard Lowered Into the Left Bin</span></p>
+                <div class="pex-frame">
+                  <video muted playsinline preload="none" data-src="static/videos/policy/opus-mustard-left-bin/with.mp4" data-poster="static/videos/policy/opus-mustard-left-bin/with.jpg" data-pex-with aria-label="With SyncWorld: Claude Opus 5.5 in the RoboLab simulator, sped up 2 times"></video>
+                  <span class="pex-badge pex-badge--ok" role="img" aria-label="Recorded success">&#10003;</span>
+                  <span class="pex-speed"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11l7.5-5.5z"/></svg>2&times;</span>
+                  <span class="pex-tag">Executed</span>
+                </div>
+                <div class="pex-timeline" data-pex-timeline data-duration="2.467" data-key-time="0.967">
+                  <div class="pex-timeline__track" data-pex-track>
+                    <span class="pex-timeline__progress"></span>
+                    <button class="pex-timeline__dot is-key" type="button" style="left: 39.20%" data-time="0.967" aria-label="Key decision at 0:01.0, jump there"></button>
+                    <span class="pex-timeline__head"></span>
+                  </div>
+                  <div class="pex-timeline__legend"><span><i></i>Policy Asked SyncWorld</span><span><i class="is-key"></i>Key Decision, Shown Below</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="pex-decision">
+              <div class="pex-decision__head"><h6 class="pex-decision__title">The Key Decision</h6><span class="pex-decision__hint">Wrist Camera (On the Gripper) · Played at Half Speed</span></div>
+              <div class="pex-steps" data-sync-group="decision" data-sync-tight>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">1</span>Proposed Plan</p>
+                  <div class="pex-step__media">
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/opus-mustard-left-bin/proposed.mp4" data-poster="static/videos/policy/opus-mustard-left-bin/proposed.jpg" aria-label="Proposed Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--fail" aria-hidden="true">&#10007;</span><span><span class="sr-only">Rejected: </span>Fingers Near the Top of the Bottle</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">2</span>Revised Plan</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow pex-arrow--revise" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Revise</span></span>
+                    <div class="pex-frame pex-frame--decision pex-frame--imagined">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/opus-mustard-left-bin/revised.mp4" data-poster="static/videos/policy/opus-mustard-left-bin/revised.jpg" aria-label="Revised Plan, imagined by SyncWorld"></video>
+                      <span class="pex-tag pex-tag--imagined">Imagined by SyncWorld</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--ok" aria-hidden="true">&#10003;</span><span><span class="sr-only">Accepted: </span>Fingers Around the Bottle</span></p>
+                </div>
+                <div class="pex-step">
+                  <p class="pex-step__label"><span class="pex-step__num">3</span>Executed</p>
+                  <div class="pex-step__media">
+                    <span class="pex-arrow" aria-hidden="true"><svg viewBox="0 0 34 16" aria-hidden="true" focusable="false"><path d="M2 8h28M23.5 2.5 30 8l-6.5 5.5"/></svg><span>Execute</span></span>
+                    <div class="pex-frame pex-frame--decision">
+                      <video muted playsinline preload="none" data-src="static/videos/policy/opus-mustard-left-bin/executed.mp4" data-poster="static/videos/policy/opus-mustard-left-bin/executed.jpg" aria-label="Executed, ground truth executed in the simulator"></video>
+                      <span class="pex-tag">Ground Truth</span>
+                    </div>
+                  </div>
+                  <p class="pex-verdict"><span class="pex-mark pex-mark--gt" aria-hidden="true">&#8776;</span><span>Grasp Closely Follows the Imagination</span></p>
+                </div>
+              </div>
+              <p class="pex-story">Before closing the gripper, Claude Opus 5.5 previews its grasp: SyncWorld imagines the fingers stopping short, near the top of the mustard bottle. The revised plan brings them around the bottle&#x27;s body, the executed grasp closely follows the imagination, and the bottle is lowered into the left bin.</p>
+            </div>
+          </article>
         </div>
       </div>
-      <div class="columns is-centered compact-video-row policy-trajectory-row">
-        <div class="column is-4">
-          <p class="media-label">Improved policy trajectory</p>
-          <video class="result-video" autoplay src="qualitative_results/policy_qualitative_examples/baseline/trajectory.mp4" controls muted loop playsinline></video>
-        </div>
-        <div class="column is-4">
-          <p class="media-label">Baseline policy trajectory</p>
-          <video class="result-video" autoplay src="qualitative_results/policy_qualitative_examples/gt/trajectory.mp4" controls muted loop playsinline></video>
-        </div>
-      </div>
+      <!-- POLICY_EXAMPLES:END -->
     </div>
 
     <!-- ===== 4. Controllability ===== -->
-    <div class="result-section controllability-section">
+    <div class="result-section controllability-section" id="controllability">
       <h3 class="title is-3">Fine-Grained Controllability</h3>
       <div class="content has-text-justified controllability-intro">
         <p>
@@ -323,7 +688,7 @@
     </div>
 
     <!-- ===== 5. Cross-View 3D Consistency ===== -->
-    <div class="result-section result-section--last">
+    <div class="result-section result-section--last" id="cross-view">
       <h3 class="title is-3">Cross-View 3D Consistency</h3>
       <div class="content has-text-justified result-copy">
         <p>
@@ -357,6 +722,11 @@
       <div class="column is-four-fifths">
         <h2 class="title is-3">Citation</h2>
         <p class="citation-intro">If you find SyncWorld useful, please cite our work:</p>
+        <div class="citation-wrap">
+        <button class="citation-copy" type="button" data-copy-citation hidden aria-label="Copy BibTeX citation">
+          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M8 3h9a2 2 0 0 1 2 2v11h-2V5H8V3zM5 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h9V9H5z"/></svg>
+          <span data-copy-label>Copy</span>
+        </button>
         <pre class="citation-block"><code>@misc{yang2026syncworldvisualcalibrationenablesworld,
   title        = {{SyncWorld}: Visual Calibration Enables World Models as Zero-Shot Simulators},
   author       = {Yuncong Yang and Zhengtao Han and Furkan Ozyurt and Zeyuan Yang and Han Yang and Junyi Cao and Haoyu Zhen and Yilun Du and Chuang Gan},
@@ -366,6 +736,7 @@
   primaryClass = {cs.CV},
   url          = {https://arxiv.org/abs/2609.09155}
 }</code></pre>
+        </div>
       </div>
     </div>
   </div>
@@ -409,6 +780,7 @@
   </div>
 </section>
 
+</main>
 
 </body>
 </html>
