@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+# Task set S15 of the reference evaluation: 15 RoboLab tasks in two subsets, "short" (10 tasks of 300-600 steps)
+# and "long" (5 tasks of 900 steps); the summary reports a subtotal per subset.
+# Every episode index starts from the same default RoboLab scene (seed 0); the index only names the output
+# directory (epNN). Submission order is (-steps, task, episode) so the longest episodes start first.
+#
+# steps:        informational; the harness takes the budget from RoboLab (episode_length_s * 15 Hz).
+# max_minutes:  queue claim gate for workers started by hand with --deadline (run_eval.py starts its workers without
+#               one), max(60, steps * 9 // 60). It does not bound an episode's wall time.
+# calibration:  "clip" = pass --world-model-calibration (a recorded clip must exist and validate);
+#               "null" = omit it (the reference arms ran RubiksCubeAndBananaTask without a clip).
+#               Setting RubiksCubeAndBananaTask to "clip" makes auto-record produce one: a NEW setting
+#               that no longer matches the reference results on that task.
+
+name = "s15"
+episodes = [1, 10]  # inclusive range: ep01..ep10
+smoke_episode = 172
+max_attempts = 2
+subsets = ["short", "long"]
+
+[[task]]
+name = "BananaThenRubiksCubeTask"
+steps = 900
+max_minutes = 135
+calibration = "clip"
+subset = "long"
+
+[[task]]
+name = "ClampInRightBinTask"
+steps = 900
+max_minutes = 135
+calibration = "clip"
+subset = "long"
+
+[[task]]
+name = "FoodPacking1BoxesTask"
+steps = 900
+max_minutes = 135
+calibration = "clip"
+subset = "long"
+
+[[task]]
+name = "PutBowlOnShelfTopTask"
+steps = 900
+max_minutes = 135
+calibration = "clip"
+subset = "long"
+
+[[task]]
+name = "RubiksCubeAndBananaTask"
+steps = 900
+max_minutes = 135
+calibration = "null"
+subset = "long"
+
+[[task]]
+name = "MarkerInMugTask"
+steps = 600
+max_minutes = 90
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "TakeMeasuringSpoonOutTask"
+steps = 600
+max_minutes = 90
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "GrabABagelTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "LargerObjectRaisinBoxInBinTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "MustardInLeftBinTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "MustardInRightBinTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "PickUpBluePitcherTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "PickUpGreenObjectTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "WhiteMugInCenterOfTableTask"
+steps = 450
+max_minutes = 67
+calibration = "clip"
+subset = "short"
+
+[[task]]
+name = "BowlStackingLeftOnRightTask"
+steps = 300
+max_minutes = 60
+calibration = "clip"
+subset = "short"

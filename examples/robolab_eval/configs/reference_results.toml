@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+# Reference results of the S15 evaluation (episodes ep01..ep10 per task), successes per task.
+# Sanity targets, not equivalence targets: README.md ("Reference Results") lists the platform and policy-client
+# caveats. Notes on these numbers:
+# - The Opus world-model arm ran under a 91-minute wall-clock cap: 14 episodes cut at >= 80 min were counted as
+#   failures (BananaThenRubiksCube 6, RubiksCubeAndBanana 7, FoodPacking1Boxes 1).
+# - The world-model arms ran on B200 GPUs (x86_64), the no-preview arms on GB300 GPUs (aarch64).
+# - RubiksCubeAndBananaTask ran with null calibration (no clip) in every world-model arm.
+# - The "first finished attempt" counted per key; one key of preview-gpt-low (LargerObjectRaisinBoxInBinTask ep09) was
+#   excluded by the integrity rule (its policy-turn records were incomplete), hence 7/9 and 77/149.
+
+platform_default = "B200 (x86_64)"
+policy_client = "a different API client than the public Codex / Claude Code CLIs"
+episodes = [1, 10]
+tasks = [
+  "BowlStackingLeftOnRightTask",
+  "GrabABagelTask",
+  "MarkerInMugTask",
+  "MustardInLeftBinTask",
+  "MustardInRightBinTask",
+  "PickUpBluePitcherTask",
+  "PickUpGreenObjectTask",
+  "TakeMeasuringSpoonOutTask",
+  "WhiteMugInCenterOfTableTask",
+  "LargerObjectRaisinBoxInBinTask",
+  "BananaThenRubiksCubeTask",
+  "ClampInRightBinTask",
+  "FoodPacking1BoxesTask",
+  "PutBowlOnShelfTopTask",
+  "RubiksCubeAndBananaTask",
+]
+
+[arm.nopreview-gpt-low]
+description = "GPT-6.1-sol low, no previews"
+platform = "GB300 (aarch64)"
+successes = 63
+n = 150
+per_task_successes = [4, 10, 0, 7, 7, 0, 0, 9, 9, 6, 0, 2, 5, 2, 2]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+
+[arm.preview-gpt-low]
+description = "GPT-6.1-sol low, world-model previews (command-trained checkpoint)"
+platform = "B200 (x86_64)"
+successes = 77
+n = 149
+per_task_successes = [1, 8, 6, 7, 6, 4, 0, 9, 8, 7, 2, 5, 7, 3, 4]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 10, 10, 10, 10, 10]
+
+[arm.nopreview-gpt-medium]
+description = "GPT-6.1-sol medium, no previews"
+platform = "GB300 (aarch64)"
+successes = 106
+n = 150
+per_task_successes = [9, 10, 6, 8, 6, 5, 2, 9, 6, 10, 8, 7, 7, 3, 10]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+
+[arm.preview-gpt-medium]
+description = "GPT-6.1-sol medium, world-model previews (command-trained checkpoint)"
+platform = "B200 (x86_64)"
+successes = 101
+n = 150
+per_task_successes = [9, 10, 8, 6, 7, 4, 0, 10, 8, 8, 7, 7, 5, 3, 9]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+
+[arm.nopreview-opus-medium]
+description = "Claude Opus 5.5 medium, no previews"
+platform = "GB300 (aarch64)"
+successes = 28
+n = 150
+per_task_successes = [1, 6, 7, 0, 1, 1, 1, 4, 1, 3, 0, 0, 2, 1, 0]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+
+[arm.preview-opus-medium]
+description = "Claude Opus 5.5 medium, world-model previews (command-trained checkpoint)"
+platform = "B200 (x86_64)"
+successes = 59
+n = 150
+per_task_successes = [2, 5, 9, 6, 4, 4, 0, 9, 5, 6, 0, 0, 5, 4, 0]  # order of `tasks`
+per_task_n = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+
+# Pre-registered comparisons of the reference evaluation (two-sided exact test stratified by task on paired keys;
+# MH risk difference with Sato 95 % CI). Cross-platform: the no-preview controls ran on GB300.
+[[comparison]]
+name = "preview-gpt-low vs nopreview-gpt-low"
+mh_rd_pts = 10.1
+ci_pts = [0.6, 19.6]
+p_two_sided = "0.0508"
+paired_keys = 149
+
+[[comparison]]
+name = "preview-opus-medium vs nopreview-opus-medium"
+mh_rd_pts = 20.7
+ci_pts = [11.9, 29.5]
+p_two_sided = "< 0.0001"
+paired_keys = 150
+
+[[comparison]]
+name = "preview-gpt-medium vs nopreview-gpt-medium"
+mh_rd_pts = -3.3
+ci_pts = [-12.4, 5.7]
+p_two_sided = "0.566"
+paired_keys = 150

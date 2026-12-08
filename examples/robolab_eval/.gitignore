@@ -1,0 +1,6 @@
+# Local site configuration of the RoboLab evaluation component.
+site.local.toml
+site.local.toml.new
+__pycache__/
+# A RoboLab clone placed here (setup/install_isaac_env.sh clones to ~/RoboLab by default).
+/RoboLab/

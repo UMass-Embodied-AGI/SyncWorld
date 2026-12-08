@@ -1,0 +1,24 @@
+{
+ "gripper_state_in_prompt": true,
+ "history_offsets": [
+  14,
+  7,
+  0
+ ],
+ "image_max_side": 384,
+ "imagination_enabled": false,
+ "imagine_block": null,
+ "max_format_retries": 2,
+ "max_imaginations_per_decision": 3,
+ "max_imaginations_per_phase": null,
+ "max_rotation_rad": 0.1,
+ "max_rows": 15,
+ "max_translation_m": 0.02,
+ "min_rows": 3,
+ "preview_budget_in_prompt": false,
+ "preview_max_side": null,
+ "preview_note": "",
+ "preview_rows": null,
+ "preview_until_change": false,
+ "reposition_after_rejection": 0
+}

@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+# API-equivalent prices in USD per million tokens, used to turn trace usage into dollars. The public CLIs may
+# run on a subscription, so these figures are what the same tokens would cost on the public API, not a bill.
+# Re-check the providers' price pages before relying on them after a price change.
+#
+# Codex (OpenAI): `usage` in each trace turn is CUMULATIVE per session_id, so only the LAST usage of each
+# session is billed, then summed over sessions:
+#   cost = (input - cached - cache_write) * input + cached * cached_input + cache_write * cache_write + output * output
+#   (input includes cached tokens; output includes reasoning tokens; a missing cache_write field counts as 0)
+# Requests above 272K input tokens are billed at the long-context rate; harness turns stay far below it.
+#
+# Claude (Anthropic): token fields are PER TURN, so they are summed over turns:
+#   cost = input * input + write_5m * cache_write_5m + write_1h * cache_write_1h + cache_read * cache_read + output * output
+# When a turn's usage splits cache writes (cache_creation.ephemeral_5m/1h_input_tokens) the split is used; otherwise
+# cache_creation_input_tokens is priced at the 5-minute rate. README.md compares this basis with the reference runs.
+
+[codex."gpt-6.1-sol"]
+input = 2.00
+cached_input = 0.10
+cache_write = 2.50
+output = 10.00
+
+[codex."gpt-6.1-sol-fast"]
+input = 4.00
+cached_input = 0.20
+cache_write = 5.00
+output = 20.00
+
+[claude."claude-opus-5-5"]
+input = 4.00
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+cache_read = 0.20
+output = 20.00
+
+[claude."claude-sonnet-5-5"]
+input = 2.00
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+cache_read = 0.20
+output = 10.00

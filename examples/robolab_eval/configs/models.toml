@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+# World-model configurations and asset manifests. Paths come from the site config; this file holds names,
+# server settings, the expected conditioning record and checksums.
+
+# ---------------------------------------------------------------------------------------------------- models
+# The released command-action checkpoint (HF yyuncong/SyncWorld, revision v2) with the evaluation settings of the reference
+# runs. The checkpoint directory is the exported format (config.json + model-*.safetensors +
+# model.safetensors.index.json), which the official loader loads strictly. The directory NAME is reported by the
+# server as model_name and checked in every episode; keep it.
+[model.syncworld-v2]
+checkpoint_dirname = "SyncWorld"
+action_source = "command"
+command_calibration = "clip"
+seed = 0
+num_steps = 20
+cameras = ["over_shoulder_left_camera", "over_shoulder_right_camera", "wrist_cam"]
+
+# Compared exactly with GET /info and with each episode's <Task>/world_model_server.json.
+# commands.command_module_sha256 is not listed: it must equal the sha256 of this repository's
+# cosmos_framework/data/vfm/action/command_actions.py, which the server imports (computed at run time).
+[model.syncworld-v2.expected_conditioning]
+tier = "mv_strip3_512_4x3"
+canvas_wh = [1536, 384]
+slots = [[0, 0, 512, 384], [512, 0, 512, 384], [1024, 0, 512, 384]]
+caption = "A robot arm interacts with the scene. This video contains concatenated views from multiple camera perspectives. The video is 1.0 seconds long and is of 15 FPS. This video is of 384x1536 resolution."
+history = [25, 3, "train"]
+calibration = [12, 5, 3, false]
+action = ["backward_framewise", "euler_xyz", 100.0, 57.2958, "none"]
+sampling = [5.0, "last", 20, 5.0, 0]
+pred_frames = 16
+fps = 15.0
+
+[model.syncworld-v2.expected_conditioning.roles]
+over_shoulder_left_camera = "tp0"
+over_shoulder_right_camera = "tp1"
+wrist_cam = "wrist"
+
+[model.syncworld-v2.expected_conditioning.commands]
+law = "osc_grip (grip_site rows)"
+grip_site_m = [0.1301, 0.0, 0.0]
+units = [0.05, 0.5]
+tracker_gains = [0.262, 0.274]
+calibration = "clip"
+
+# Registry-entry fields checked at server start (besides conditioning).
+[model.syncworld-v2.expected_registry]
+protocol = "syncworld_imagine_v2"
+history_span = 75
+layout = "strip"
+pred_frames_per_round = 16
+frame_stride = 3
+action_source = "command"
+
+# Files of the exported checkpoint, relative to <checkpoints_dir>/<checkpoint_dirname>/. Sizes are checked by
+# `run_eval.py check`, sha256 digests by `run_eval.py check --hash`.
+[model.syncworld-v2.checkpoint]
+source = "hf://yyuncong/SyncWorld@v2"
+files = [
+  { path = "config.json", size = 6985, sha256 = "7e8e1bdf410db09d23e1834312772ba23c7cfcc19f970a8dacd3ae6e6966e6bf" },
+  { path = "model.safetensors.index.json", size = 125555, sha256 = "495da810d4e9a84eb2a5ebea79d9f849c5f47b1e24dd7c91c1d256deca17df21" },
+  { path = "model-00001-of-00007.safetensors", size = 4902260696, sha256 = "e414779fdd7b47640740bf544a40fc7eb230f95d67c5e785fe9f1e5dcf2cc26e" },
+  { path = "model-00002-of-00007.safetensors", size = 4999868488, sha256 = "a819f32006c134e63a119451e550be9a962c5c0a81ad47c9212c07bd7b73a172" },
+  { path = "model-00003-of-00007.safetensors", size = 4932723792, sha256 = "6650237b5f940b65213374c647e94e949d3ee79ac0b2b54c5bbe5bd7cb3287b2" },
+  { path = "model-00004-of-00007.safetensors", size = 4983089224, sha256 = "1c81cf561b4c56f20787d004f6b65e46d3872c63c049109727d29c917b80c431" },
+  { path = "model-00005-of-00007.safetensors", size = 4949503184, sha256 = "4ea8474732c93d296725c6cab440fa84ca99b729dac720802ab8d864c1d50e94" },
+  { path = "model-00006-of-00007.safetensors", size = 4261648312, sha256 = "dbb807fc90473a701e53ddd3142758a1d078f3ce7dbb09527aca2520fcaff439" },
+  { path = "model-00007-of-00007.safetensors", size = 2471184744, sha256 = "2dc1f5c7de7478c62e179b3bfbd25c5f350e0cde34800f10ed4e843c5556849b" },
+  { path = "checkpoint.json", size = 2, sha256 = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a" },
+]
+
+# ---------------------------------------------------------------------------------------------------- assets
+# Wan2.2 VAE (HF Wan-AI/Wan2.2-TI2V-5B, file Wan2.2_VAE.pth); site key vae_path.
+[assets.vae]
+source = "hf://Wan-AI/Wan2.2-TI2V-5B/Wan2.2_VAE.pth"
+size = 2818839170
+sha256 = "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36"
+
+# Cosmos3-Nano processor / tokenizer files (HF nvidia/Cosmos3-Nano; weights NOT needed); site key qwen_assets_dir.
+# Without this directory the server would try a full-repository download, so it refuses to start.
+[assets.qwen]
+source = "hf://nvidia/Cosmos3-Nano"
+files = [
+  { path = "chat_template.json", size = 5499, md5 = "340d6696136954b83e8b5434a598ccb1" },
+  { path = "config.json", size = 8166, md5 = "388a419cf7617a2d544195108eb65921" },
+  { path = "generation_config.json", size = 269, md5 = "ff83341cb36174edd24f64ac03315274" },
+  { path = "merges.txt", size = 1671839, md5 = "e78882c2e224a75fa8180ec610bae243" },
+  { path = "preprocessor_config.json", size = 390, md5 = "7bcaedf726a05924595b0302d0dd4dc7" },
+  { path = "tokenizer.json", size = 7032403, md5 = "f13194680891e5fd5817a56a341bf015" },
+  { path = "tokenizer_config.json", size = 10868, md5 = "50c5d37d9d3904e0e243e709bdbb6c37" },
+  { path = "video_preprocessor_config.json", size = 385, md5 = "41bc84d7aa7087995e0b8fd3c0a29dfa" },
+  { path = "vocab.json", size = 2776833, md5 = "613b8e4a622c4a2c90e9e1245fc540d6" },
+]

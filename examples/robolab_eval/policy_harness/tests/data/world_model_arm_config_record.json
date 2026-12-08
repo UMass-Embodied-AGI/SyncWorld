@@ -1,0 +1,24 @@
+{
+ "gripper_state_in_prompt": true,
+ "history_offsets": [
+  14,
+  7,
+  0
+ ],
+ "image_max_side": 384,
+ "imagination_enabled": true,
+ "imagine_block": 16,
+ "max_format_retries": 2,
+ "max_imaginations_per_decision": 2,
+ "max_imaginations_per_phase": 8,
+ "max_rotation_rad": 0.1,
+ "max_rows": 15,
+ "max_translation_m": 0.02,
+ "min_rows": 3,
+ "preview_budget_in_prompt": true,
+ "preview_max_side": null,
+ "preview_note": "Previews come from a video world model, not the simulator. Each preview image is the central 4:3 part of that camera's image (one eighth of the width is cut off on each side), shown at 384x288; for preview images use fx_norm=0.520833333 for both shoulder cameras and fx_norm=0.694444444 for wrist_cam (fy_norm and the optical center are unchanged). The last frame before a gripper change also comes with both shoulder views enlarged 4 times relative to the preview images: each is a 240x240-pixel square of the full camera image around the planned fingertip position, shown at 384x384; n pixels in an enlarged view are n/4 pixels in the preview images, to which the intrinsics above apply. Before contact the model shows the arm's motion well, best in its first steps, but it cannot predict contact: it draws almost every grasp holding and almost every release landing, whatever really happens. That is why a preview stops before the gripper command changes; the change and the rows after it are executed without being shown, and the next real images show what happened. Judge a grasp preview by the alignment in its last frame before closing: the grasp misses if the object is not between the two finger pads in the wrist view (it is beside a finger, only low between the finger bases, or entirely beyond the fingertips), if the fingertips stay above the object's top instead of reaching down beside its body (judge this in the enlarged shoulder views), or if a finger comes down on, over or against another object. Judge a release preview by whether the held object is right above its target in the last frame before opening. Along the way, look for any collision. Execute unless such a miss clearly shows; small offsets do not count. If it shows, revise the chunk by the whole error you see and preview the revision.",
+ "preview_rows": 16,
+ "preview_until_change": true,
+ "reposition_after_rejection": 1
+}

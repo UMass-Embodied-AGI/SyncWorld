@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+
+# Site configuration: copy to examples/robolab_eval/site.local.toml (ignored by git) or pass --site FILE.
+# Every key can be overridden on the command line (--isaac-python, --server-gpus, ...). Relative paths are
+# resolved against the directory of this file.
+#
+# The policy sees the full path of every image it is shown, so runs_root must not contain condition-revealing
+# words (world, imagin, preview, cosmos, calib, wm, none, baseline, oracle, ref, ...); run_eval.py refuses such
+# paths unless --allow-non-neutral-paths is given. Keep runs_root outside the repository: a clone directory named
+# SyncWorld (or anything below it) already reveals the condition.
+
+# Python of the Isaac Sim env (setup/install_isaac_env.sh: Isaac Sim 5.1, Isaac Lab 2.3.2, RoboLab): runs the
+# orchestrator, recorder, workers.
+isaac_python = "/opt/conda/envs/robolab_eval/bin/python"
+# Python of the SyncWorld env (official install): runs the world-model servers.
+syncworld_python = "/opt/conda/envs/syncworld/bin/python"
+# RoboLab checkout (commit ad45d4f, `git lfs pull` done).
+robolab_dir = "/data/RoboLab"
+
+# Directory that contains <checkpoint_dirname>/ (see configs/models.toml), i.e. the SyncWorld export.
+checkpoints_dir = "/data/checkpoints"
+# Wan2.2 VAE file.
+vae_path = "/data/checkpoints/Wan2.2-TI2V-5B/Wan2.2_VAE.pth"
+# Cosmos3-Nano processor / tokenizer files (9 files, no weights).
+qwen_assets_dir = "/data/checkpoints/Cosmos3-Nano"
+
+# Calibration clips, one directory per task (<calibration_root>/<Task>/). Missing clips are recorded here.
+calibration_root = "/data/robolab_clips"
+# Run directories are created below this root (<runs_root>/<run name>/).
+runs_root = "/data/robolab_runs"
+
+# GPU placement on this host. One world-model server per server GPU; workers_per_gpu Isaac Sim workers per
+# worker GPU. Memory-fit rule per GPU: 47 GiB per server + workers_per_gpu x 11.6 GiB + 15 GiB headroom.
+# Guidance: at most 2-3 concurrent episodes per world-model server.
+server_gpus = [0, 1, 2, 3]
+worker_gpus = [0, 1, 2, 3]
+workers_per_gpu = 2
+
+# Optional.
+# omni_config_path = "/data/omniverse"   # OMNI_CONFIG_PATH for workers/recorder (e.g. a local material mirror)
+# codex_bin = "/usr/local/bin/codex"      # POLICY_HARNESS_CODEX_BIN
+# claude_bin = "/usr/local/bin/claude"    # POLICY_HARNESS_CLAUDE_BIN
+# base_config_dir = "/data/checkpoints/base"  # raw training DCP checkpoints only: holds model/config.json
