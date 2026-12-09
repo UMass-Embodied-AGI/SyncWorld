@@ -86,9 +86,16 @@ def two_way_attention(
     packed_query_states: FactoredSequencePack | JointSequencePack,
     packed_key_states: FactoredSequencePack | JointSequencePack,
     packed_value_states: FactoredSequencePack | JointSequencePack,
+    packed_key_states_for_gen: FactoredSequencePack | JointSequencePack | None = None,
 ):
     """
     Performs two-way attention with causal and full attention.
+
+    ``packed_key_states_for_gen`` (optional, same layout as ``packed_key_states``)
+    replaces the keys of the full (generation) attention call only; the causal
+    (understanding) call always uses ``packed_key_states``.  Used by
+    ``use_und_k_norm_for_gen`` (Cosmos3-Edge), where gen queries see RMSNorm'd
+    und keys while und queries see the raw ones.  ``None`` = shared keys.
     """
 
     causal_q, causal_q_offsets = get_causal_seq(packed_query_states)
@@ -116,9 +123,10 @@ def two_way_attention(
     # [1,N_und,heads,head_dim] -> [N_und,heads,head_dim] -> [N_und,heads*head_dim]
     causal_out = causal_res.squeeze(0).flatten(-2, -1)  # type: ignore  # [N_und,heads*head_dim]
 
+    full_key_states = packed_key_states if packed_key_states_for_gen is None else packed_key_states_for_gen
     full_res = attention(
         full_q.unsqueeze(0),  # [1,N_full,heads,head_dim]
-        get_all_seq(packed_key_states).unsqueeze(0),  # [1,N_all,heads,head_dim]
+        get_all_seq(full_key_states).unsqueeze(0),  # [1,N_all,heads,head_dim]
         get_all_seq(packed_value_states).unsqueeze(0),  # [1,N_all,heads,head_dim]
         cumulative_seqlen_Q=full_q_offsets,
         cumulative_seqlen_KV=sample_offsets,
@@ -303,8 +311,21 @@ def dispatch_attention(
     attention_mask: BlockMask | SplitInfo,
     natten_metadata: dict | None = None,
     memory_value: MemoryValue | None = None,
+    packed_key_states_for_gen: FactoredSequencePack | JointSequencePack | None = None,
 ) -> tuple[FactoredSequencePack | JointSequencePack, KVToStore | None]:
+    """Route to two-way / three-way / flex attention.
+
+    ``packed_key_states_for_gen`` (``use_und_k_norm_for_gen``, Cosmos3-Edge) is
+    only implemented by the two-way path; three-way and flex raise
+    ``NotImplementedError`` rather than silently attending with the wrong keys.
+    """
     assert memory_value is None, "Base dispatch_attention does not handle MemoryValue"
+    is_two_way = isinstance(attention_mask, SplitInfo) and not attention_mask.is_three_way
+    if packed_key_states_for_gen is not None and not is_two_way:
+        impl = "three_way" if isinstance(attention_mask, SplitInfo) else "flex"
+        raise NotImplementedError(
+            f"use_und_k_norm_for_gen is only implemented for joint_attn_implementation='two_way', got {impl!r}."
+        )
     if isinstance(attention_mask, SplitInfo) and attention_mask.is_three_way:
         output = three_way_attention(
             packed_query_states,
@@ -314,7 +335,12 @@ def dispatch_attention(
             attention_meta=attention_mask,
         )
     elif isinstance(attention_mask, SplitInfo):
-        output = two_way_attention(packed_query_states, packed_key_states, packed_value_states)
+        output = two_way_attention(
+            packed_query_states,
+            packed_key_states,
+            packed_value_states,
+            packed_key_states_for_gen=packed_key_states_for_gen,
+        )
     else:
         output = block_flex_attention(packed_query_states, packed_key_states, packed_value_states, attention_mask)
     return output, None

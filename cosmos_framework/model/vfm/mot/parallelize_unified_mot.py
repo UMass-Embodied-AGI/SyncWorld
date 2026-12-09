@@ -74,7 +74,12 @@ class ContextParallelDispatch(nn.Module):
         attention_mask: BlockMask | SplitInfo,
         natten_metadata: dict | None = None,
         memory_value: MemoryValue | None = None,
+        packed_key_states_for_gen: FactoredSequencePack | JointSequencePack | None = None,
     ) -> tuple[FactoredSequencePack | JointSequencePack, KVToStore | None]:
+        if packed_key_states_for_gen is not None:
+            # The Ulysses all-to-all below only re-shards one key pack; a separate gen-side
+            # key pack (use_und_k_norm_for_gen, Cosmos3-Edge) would be silently dropped.
+            raise NotImplementedError("use_und_k_norm_for_gen is not implemented for context parallelism.")
         if memory_value is not None and not memory_value.supports_context_parallel_attention:
             raise ValueError("Context-parallel doesn't work when training with a KV-cache.")
 
@@ -215,6 +220,13 @@ def apply_cp(
     cp_mesh = parallel_dims.cp_mesh
     for _, block in model.model.layers.named_children():
         attn = block.self_attn
+        if getattr(attn, "k_norm_und_for_gen", None) is not None:
+            # Fail at parallelize time instead of on the first forward (ContextParallelDispatch
+            # also refuses the gen-side key pack).
+            raise NotImplementedError(
+                "use_und_k_norm_for_gen (Cosmos3-Edge) is not implemented for context parallelism; "
+                "set parallelism.context_parallel_shard_degree=1."
+            )
         attn.dispatch_attention_fn = ContextParallelDispatch(
             cp_mesh,
             wrapped_dispatch=attn.dispatch_attention_fn,

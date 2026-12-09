@@ -163,8 +163,9 @@ class _MoTConfigBase(object):
        that the visual tower needs but the text model must never see —
        surfaced via :pyattr:`vision_config`.
     3. MoT-specific knobs (``qk_norm_for_text`` / ``qk_norm_for_diffusion``,
-       ``include_visual``) that are read directly off the wrapper:
-       ``qk_norm_for_*`` are passed as constructor kwargs to the
+       ``use_und_k_norm_for_gen``, ``include_visual``) that are read
+       directly off the wrapper: ``qk_norm_for_*`` and
+       ``use_und_k_norm_for_gen`` are passed as constructor kwargs to the
        ``*TextModel`` (and from there to the decoder layers / packed
        attention), and ``include_visual`` gates whether the ViT is built
        at all by the ``*TextForCausalLM`` __init__.
@@ -176,9 +177,11 @@ class _MoTConfigBase(object):
       LLM-only).  Stored verbatim under ``self.config_dict`` and never
       mutated; the materialization properties build fresh dicts.
     - MoT kwargs (``qk_norm_for_text``, ``qk_norm_for_diffusion``,
-      ``include_visual``): stored as plain attributes.  These do *not*
-      flow into :pyattr:`text_config` — the ``*TextForCausalLM.__init__``
-      flow reads them directly off the wrapper.
+      ``use_und_k_norm_for_gen``, ``include_visual``): stored as plain
+      attributes.  These do *not* flow into :pyattr:`text_config` — the
+      ``*TextForCausalLM.__init__`` flow reads them directly off the
+      wrapper.  ``use_und_k_norm_for_gen`` (default ``False``) is the
+      Cosmos3-Edge knob: see :class:`PackedAttentionMoT`.
     - ``text_config_overrides``: optional ``{field: value}`` mapping
       that the :pyattr:`text_config` property merges into the text
       dict *after* :meth:`_transform_text_dict` (so SMOKE-style
@@ -228,6 +231,7 @@ class _MoTConfigBase(object):
         *,
         qk_norm_for_text: bool = True,
         qk_norm_for_diffusion: bool = True,
+        use_und_k_norm_for_gen: bool = False,
         include_visual: bool = False,
         text_config_overrides: Mapping[str, Any] | None = None,
     ):
@@ -236,6 +240,7 @@ class _MoTConfigBase(object):
         self.config_dict = dict(config_dict)
         self.qk_norm_for_text = qk_norm_for_text
         self.qk_norm_for_diffusion = qk_norm_for_diffusion
+        self.use_und_k_norm_for_gen = use_und_k_norm_for_gen
         self.include_visual = include_visual
         # Plain attribute (not a property) so the ``create_vlm_config``
         # post-construction ``setattr`` flow can replace the whole
@@ -436,6 +441,19 @@ class PackedAttentionMoT(nn.Module):
     QK normalisation and RoPE function are selected via ``layer_types`` and the
     ``qk_norm_for_text`` config attribute (the generation pathway always installs
     QK norm).
+
+    ``use_und_k_norm_for_gen`` (Cosmos3-Edge; requires ``qk_norm_for_text=False``)
+    adds a per-head RMSNorm ``k_norm_und_for_gen`` that is applied, before RoPE,
+    to the raw und keys *as seen by the generation queries only*: gen queries
+    attend to ``cat[RoPE(k_norm_und_for_gen(k_und)), RoPE(k_gen)]`` while und
+    queries keep the raw-key ``RoPE(k_und)``.  This mirrors diffusers
+    ``Cosmos3AttnProcessor`` / ``Cosmos3PackedMoTAttention``
+    (``transformer_cosmos3.py``), so the HF key
+    ``layers.N.self_attn.k_norm_und_for_gen.weight`` maps 1:1.  Only the
+    ``two_way`` attention path implements it; the ``three_way`` / ``flex`` /
+    context-parallel / memory (KV-cache) paths raise ``NotImplementedError``.
+    With the flag off (default) no module is registered and the forward is
+    unchanged.
     """
 
     def __init__(
@@ -446,8 +464,17 @@ class PackedAttentionMoT(nn.Module):
         layer_types: LayerTypes,
         qk_norm_for_text: bool,
         qk_norm_for_diffusion: bool,
+        use_und_k_norm_for_gen: bool = False,
     ):
         super().__init__()
+        if use_und_k_norm_for_gen and qk_norm_for_text:
+            # diffusers silently ignores the flag in this case (it only builds the norm for an
+            # un-normalised und tower); fail loudly instead of training a config that cannot
+            # round-trip to the reference implementation.
+            raise ValueError(
+                "use_und_k_norm_for_gen=True requires qk_norm_for_text=False: the generation-side und-key "
+                "RMSNorm is only defined for an understanding tower without QK norm (Cosmos3-Edge)."
+            )
         self.config = config
         self.layer_idx = layer_idx
         self.head_dim = getattr(config, "head_dim", config.hidden_size // config.num_attention_heads)
@@ -473,6 +500,12 @@ class PackedAttentionMoT(nn.Module):
         else:
             self.q_norm = nn.Identity()
             self.k_norm = nn.Identity()
+
+        # Generation-pathway view of the und keys (see class docstring).  ``None`` (a plain
+        # attribute, not a registered module) when off, so the state dict is unchanged.
+        self.k_norm_und_for_gen: nn.Module | None = (
+            layer_types.rms_norm(self.head_dim, eps=eps) if use_und_k_norm_for_gen else None
+        )
 
         # Generation pathway QK norm
         if qk_norm_for_diffusion:
@@ -572,6 +605,28 @@ class PackedAttentionMoT(nn.Module):
         packed_key_states_ = from_und_gen_splits(k_und_, k_gen_, pack)  # [N_und+N_gen,num_kv_heads,head_dim]
         packed_value_states_ = from_und_gen_splits(v_und, v_gen, pack)  # [N_und+N_gen,num_kv_heads,head_dim]
 
+        # use_und_k_norm_for_gen (Cosmos3-Edge): the gen queries see the und keys as
+        # RoPE(k_norm_und_for_gen(k_und)) -- normalised BEFORE RoPE, from the raw
+        # (``k_norm`` is Identity) und keys -- while the und queries keep RoPE(k_und)
+        # above.  Passed as a separate key pack consumed only by the full (gen) attention
+        # call; with the flag off nothing is added and the dispatch call is unchanged.
+        extra_dispatch_kwargs: dict[str, Any] = {}
+        if self.k_norm_und_for_gen is not None:
+            if memory_value is not None:
+                raise NotImplementedError(
+                    "use_und_k_norm_for_gen is not implemented for memory-augmented (KV-cache) attention."
+                )
+            _, k_und_for_gen_ = self._apply_rotary_pos_emb(
+                q_und,
+                self.k_norm_und_for_gen(k_und),
+                get_und_seq(packed_cos),
+                get_und_seq(packed_sin),
+                unsqueeze_dim=1,
+            )  # k_und_for_gen_: [N_und,num_kv_heads,head_dim]
+            extra_dispatch_kwargs["packed_key_states_for_gen"] = from_und_gen_splits(
+                k_und_for_gen_, k_gen_, pack
+            )  # [N_und+N_gen,num_kv_heads,head_dim]
+
         packed_attn_output, kv_to_store = self.dispatch_attention_fn(
             packed_query_states_,
             packed_key_states_,
@@ -579,6 +634,7 @@ class PackedAttentionMoT(nn.Module):
             attention_mask,
             natten_metadata=natten_metadata,
             memory_value=memory_value,
+            **extra_dispatch_kwargs,
         )
 
         # Produce kv_to_store for MemoryState.write_for_layer() when the
@@ -684,6 +740,7 @@ def _impl_init(
     layer_types: LayerTypes,
     qk_norm_for_text: bool,
     qk_norm_for_diffusion: bool,
+    use_und_k_norm_for_gen: bool = False,
 ):
     """Shared ``__init__`` body for the three MoT text-model variants.
 
@@ -710,6 +767,7 @@ def _impl_init(
                 layer_idx=layer_idx,
                 qk_norm_for_text=qk_norm_for_text,
                 qk_norm_for_diffusion=qk_norm_for_diffusion,
+                use_und_k_norm_for_gen=use_und_k_norm_for_gen,
             )
         )
 
@@ -886,6 +944,7 @@ class MoTDecoderLayer(nn.Module):
         layer_types: LayerTypes,
         qk_norm_for_text: bool,
         qk_norm_for_diffusion: bool,
+        use_und_k_norm_for_gen: bool = False,
     ):
         super().__init__()
         self.hidden_size = config.hidden_size
@@ -895,6 +954,7 @@ class MoTDecoderLayer(nn.Module):
             layer_idx=layer_idx,
             qk_norm_for_text=qk_norm_for_text,
             qk_norm_for_diffusion=qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=use_und_k_norm_for_gen,
         )
 
         if (
@@ -1119,6 +1179,7 @@ class Qwen3VLTextModel(Qwen3VLPreTrainedModel):
         *,
         qk_norm_for_text: bool,
         qk_norm_for_diffusion: bool,
+        use_und_k_norm_for_gen: bool = False,
     ):
         super().__init__(config)
         _impl_init(
@@ -1127,6 +1188,7 @@ class Qwen3VLTextModel(Qwen3VLPreTrainedModel):
             layer_types=LayerTypes("qwen3_vl_dense"),
             qk_norm_for_text=qk_norm_for_text,
             qk_norm_for_diffusion=qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=use_und_k_norm_for_gen,
         )
 
     def init_taylorseer(self, cache_dic=None, current=None):
@@ -1152,6 +1214,7 @@ class Qwen3VLMoeTextModel(Qwen3VLMoePreTrainedModel):
         *,
         qk_norm_for_text: bool,
         qk_norm_for_diffusion: bool,
+        use_und_k_norm_for_gen: bool = False,
     ):
         super().__init__(config)
         _impl_init(
@@ -1160,6 +1223,7 @@ class Qwen3VLMoeTextModel(Qwen3VLMoePreTrainedModel):
             layer_types=LayerTypes("qwen3_vl_moe"),
             qk_norm_for_text=qk_norm_for_text,
             qk_norm_for_diffusion=qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=use_und_k_norm_for_gen,
         )
 
     def init_taylorseer(self, cache_dic=None, current=None):
@@ -1185,6 +1249,7 @@ class Nemotron3DenseVLTextModel(Nemotron3DenseVLPreTrainedModel):
         *,
         qk_norm_for_text: bool,
         qk_norm_for_diffusion: bool,
+        use_und_k_norm_for_gen: bool = False,
     ):
         super().__init__(config)
         _impl_init(
@@ -1193,6 +1258,7 @@ class Nemotron3DenseVLTextModel(Nemotron3DenseVLPreTrainedModel):
             layer_types=LayerTypes("nemotron_dense"),
             qk_norm_for_text=qk_norm_for_text,
             qk_norm_for_diffusion=qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=use_und_k_norm_for_gen,
         )
 
     def init_taylorseer(self, cache_dic=None, current=None) -> None:
@@ -1869,6 +1935,7 @@ class Qwen3VLTextForCausalLM(Qwen3VLPreTrainedModel):
             text_config,
             qk_norm_for_text=config.qk_norm_for_text,
             qk_norm_for_diffusion=config.qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=getattr(config, "use_und_k_norm_for_gen", False),
         )
         self.vocab_size = text_config.vocab_size
         self.lm_head = nn.Linear(text_config.hidden_size, text_config.vocab_size, bias=False)
@@ -2005,6 +2072,7 @@ class Qwen3VLMoeTextForCausalLM(Qwen3VLMoePreTrainedModel):
             text_config,
             qk_norm_for_text=config.qk_norm_for_text,
             qk_norm_for_diffusion=config.qk_norm_for_diffusion,
+            use_und_k_norm_for_gen=getattr(config, "use_und_k_norm_for_gen", False),
         )
         self.vocab_size = text_config.vocab_size
         self.lm_head = nn.Linear(text_config.hidden_size, text_config.vocab_size, bias=False)
@@ -2139,6 +2207,9 @@ class Nemotron3DenseVLTextForCausalLM(Nemotron3DenseVLPreTrainedModel):
             text_config,
             qk_norm_for_text=config.qk_norm_for_text,
             qk_norm_for_diffusion=config.qk_norm_for_diffusion,
+            # Cosmos3-Edge: gen queries attend to RMSNorm'd und keys (see PackedAttentionMoT).
+            # ``getattr`` keeps wrapper objects that predate the knob (e.g. unpickled) loading.
+            use_und_k_norm_for_gen=getattr(config, "use_und_k_norm_for_gen", False),
         )
         self.vocab_size = text_config.vocab_size
         self.lm_head = nn.Linear(text_config.hidden_size, text_config.vocab_size, bias=False)

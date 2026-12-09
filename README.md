@@ -48,7 +48,8 @@ This repository contains the full training and evaluation code:
 
 ## News
 
-- **[2026-12]** Second release: a three-camera model, a real-robot evaluation set and a
+- **[2026-12]** Second release: a three-camera model, its smaller
+  [Cosmos3-Edge version](https://huggingface.co/yyuncong/SyncWorld-Edge), a real-robot evaluation set and a
   [closed-loop RoboLab evaluation](#robolab-closed-loop-evaluation).
 - **[2026-09]** Code, model weights and evaluation sets released.
 - **[2026-09]** Paper released on [arXiv](https://arxiv.org/abs/2609.09155).
@@ -171,6 +172,15 @@ hf download nvidia/Cosmos3-Nano chat_template.json config.json generation_config
     preprocessor_config.json tokenizer.json tokenizer_config.json video_preprocessor_config.json vocab.json \
     --local-dir ./cosmos3-nano-processor
 export QWEN3VL_ASSETS=$PWD/cosmos3-nano-processor
+```
+
+[`yyuncong/SyncWorld-Edge`](https://huggingface.co/yyuncong/SyncWorld-Edge) is a smaller SyncWorld model built on
+the [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) backbone. Pass its directory as `--checkpoint`; it
+needs the Wan2.2 VAE but not the Cosmos3-Nano processor files, as its text tokenizer is read from
+`nvidia/Cosmos3-Edge` on the HuggingFace Hub (~17 MB):
+
+```shell
+hf download yyuncong/SyncWorld-Edge --local-dir ./SyncWorld-Edge-ckpt
 ```
 
 ### 2. Prepare the evaluation set

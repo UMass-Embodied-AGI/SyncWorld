@@ -8,6 +8,7 @@ from typing import Any
 
 import attrs
 import torch.distributed as dist
+from transformers import PreTrainedTokenizerFast
 
 from cosmos_framework.utils.flags import INTERNAL
 from cosmos_framework.utils.lazy_config import LazyCall as L
@@ -102,6 +103,22 @@ def create_qwen2_tokenizer_with_download(pretrained_model_name: str, config_vari
     # the preset's kwarg dict.
     destination_dir = download_tokenizer_files(pretrained_model_name, config_variant)
     return LLMTokenizerProcessor(Qwen2Tokenizer.from_pretrained(destination_dir))
+
+
+def create_fast_tokenizer_with_download(pretrained_model_name: str, config_variant: str = "hf", **_unused_kwargs):
+    """Text-only processor around a bare ``tokenizer.json`` (e.g. nvidia/Cosmos3-Edge).
+
+    The Qwen2 factory above needs vocab.json/merges.txt, and ``build_processor`` returns a
+    Qwen3VLProcessor for any local directory, so neither loads a checkpoint that ships only
+    ``tokenizer.json`` + ``tokenizer_config.json`` (+ ``chat_template.jinja``).
+
+    ``pretrained_model_name`` is either a local directory holding those files or a model name
+    that ``download_tokenizer_files`` resolves: with ``config_variant="hf"`` it is returned
+    as-is and ``from_pretrained`` reads the HuggingFace Hub repo root (or the local HuggingFace
+    cache). ``**_unused_kwargs`` absorbs preset extras, as in the Qwen2 factory.
+    """
+    destination_dir = download_tokenizer_files(pretrained_model_name, config_variant)
+    return LLMTokenizerProcessor(PreTrainedTokenizerFast.from_pretrained(destination_dir))
 
 
 @attrs.define(slots=False)
